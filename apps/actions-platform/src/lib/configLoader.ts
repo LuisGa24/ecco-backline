@@ -12,7 +12,9 @@ export type ConfigBundle = {
 };
 
 export function resolvePath(url: URL, rel: string): string {
-  const base = path.resolve(path.dirname(url.pathname));
+  // Convert URL to file path, handling Windows paths correctly
+  const filePath = decodeURIComponent(url.pathname.replace(/^\//, '')); // Remove leading slash and decode URL
+  const base = path.resolve(path.dirname(filePath));
   return path.resolve(base, rel);
 }
 
@@ -20,7 +22,7 @@ export async function createConfigLoader(opts: LoaderOpts) {
   let bundle = await loadAll(opts.manifestPath);
 
   if (opts.watch) {
-    const dir = path.dirname(opts.manifestPath.pathname);
+    const dir = path.dirname(decodeURIComponent(opts.manifestPath.pathname.replace(/^\//, '')));
     watch(dir, { recursive: true }, async (_eventType, _filename) => {
       try {
         bundle = await loadAll(opts.manifestPath);
